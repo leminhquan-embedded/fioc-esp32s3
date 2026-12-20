@@ -1,0 +1,6 @@
+# Name,   Type, SubType, Offset,   Size
+# Không có OTA (ngoài phạm vi ĐA2). Phần flash còn lại để dành cho
+# vùng đệm dữ liệu khi mất mạng (store-and-forward), thêm sau.
+nvs,      data, nvs,     0x9000,   0x10000,
+phy_init, data, phy,     0x19000,  0x1000,
+factory,  app,  factory, 0x20000,  0x400000,

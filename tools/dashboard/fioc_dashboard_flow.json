@@ -1,0 +1,1041 @@
+[
+  {
+    "id": "tab_fake",
+    "type": "tab",
+    "label": "FIOC thiết bị giả",
+    "disabled": false,
+    "info": "Giả lập thiết bị dev01: publish data/event/status lên broker, nhận lệnh cmd và trả ack. Tắt tab này khi dùng board thật."
+  },
+  {
+    "id": "tab_dash",
+    "type": "tab",
+    "label": "FIOC dashboard",
+    "disabled": false,
+    "info": "Đọc dữ liệu từ broker (fioc/dev01/#) và đưa vào các ô dashboard tại /dashboard."
+  },
+  {
+    "id": "broker_local",
+    "type": "mqtt-broker",
+    "name": "Mosquitto trên laptop",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "ui_base",
+    "type": "ui-base",
+    "name": "FIOC dashboard",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "default",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 1,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "ui_theme",
+    "type": "ui-theme",
+    "name": "FIOC",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0094ce",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "4px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "ui_page",
+    "type": "ui-page",
+    "name": "FIOC - Field I/O Controller",
+    "ui": "ui_base",
+    "path": "/page1",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "ui_theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g_dev",
+    "type": "ui-group",
+    "name": "Thiết bị dev01",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_ai",
+    "type": "ui-group",
+    "name": "Đầu vào tương tự 4–20 mA (AI)",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_chart",
+    "type": "ui-group",
+    "name": "Đồ thị AI1, AI2",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_dio",
+    "type": "ui-group",
+    "name": "Đầu vào / ngõ ra số",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 4,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_ctl",
+    "type": "ui-group",
+    "name": "Điều khiển DO (gửi lệnh cmd, chờ ack)",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 5,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g_evt",
+    "type": "ui-group",
+    "name": "Nhật ký sự kiện (topic event)",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 6,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "cm_fake",
+    "type": "comment",
+    "z": "tab_fake",
+    "name": "Thiết bị giả dev01",
+    "info": "Mỗi giây phát bản tin data lên fioc/dev01/data. Mỗi 60 s thì 10 s cuối AI2 giả \"đứt dây\" (OPEN_WIRE). Nhận lệnh ở fioc/dev01/cmd, trả ack ở fioc/dev01/ack và đổi DO giả trong bản tin data. Mọi thứ đi vòng qua Mosquitto như board thật.",
+    "x": 170,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "inj_fake",
+    "type": "inject",
+    "z": "tab_fake",
+    "name": "mỗi 1 giây",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "fn_fake"
+      ]
+    ]
+  },
+  {
+    "id": "fn_fake",
+    "type": "function",
+    "z": "tab_fake",
+    "name": "tạo data + event giả",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 100,
+    "wires": [
+      [
+        "out_pub"
+      ],
+      [
+        "out_pub"
+      ]
+    ],
+    "func": "// Thiết bị giả: phát process image theo định dạng ĐỀ XUẤT (v, st, seq, t, tv).\n// Output 1: bản tin data. Output 2: các bản tin event (chữ thường, định dạng event CHƯA CHỐT).\nconst DEV = 'dev01';\nlet n = (context.get('n') || 0) + 1;\ncontext.set('n', n);\nconst t = Date.now();\nconst pt = (v, st) => ({ v: v, st: st, seq: n, t: t, tv: true });\nconst r2 = (x) => Math.round(x * 100) / 100;\n\nconst doState = flow.get('fake_do') || { 1: 1, 2: 0 };   // DO giả, đổi khi nhận lệnh cmd\nconst ai1 = 12 + 6 * Math.sin(n / 10);                    // dao động 6..18 mA\nconst openWire = (n % 60) >= 50;                          // 10 giây cuối mỗi phút: AI2 \"đứt dây\"\nconst ai2 = openWire ? 0 : 4 + 16 * Math.abs(Math.sin(n / 25));\nconst di1 = (n % 20) < 10 ? 1 : 0;\nconst di2 = (n % 30) < 5 ? 1 : 0;\n\nconst dataMsg = { topic: 'fioc/' + DEV + '/data', qos: 0, retain: false, payload: {\n  AI1: pt(r2(ai1), 'OK'),\n  AI2: pt(r2(ai2), openWire ? 'OPEN_WIRE' : 'OK'),\n  DI1: pt(di1, 'OK'),\n  DI2: pt(di2, 'OK'),\n  DO1: pt(doState[1] ? 1 : 0, 'OK'),\n  DO2: pt(doState[2] ? 1 : 0, 'OK')\n} };\n\nconst prev = context.get('prev') || {};\nconst evs = [];\nconst ev = (text) => evs.push({ topic: 'fioc/' + DEV + '/event', qos: 1, retain: false, payload: text });\nif (prev.ow !== undefined && prev.ow !== openWire) { ev(openWire ? 'AI2 OPEN_WIRE: lỗi xuất hiện' : 'AI2 OPEN_WIRE: hết lỗi'); }\nif (prev.di1 !== undefined && prev.di1 !== di1) { ev('DI1 đổi ' + (di1 ? '0→1' : '1→0')); }\nif (prev.di2 !== undefined && prev.di2 !== di2) { ev('DI2 đổi ' + (di2 ? '0→1' : '1→0')); }\ncontext.set('prev', { ow: openWire, di1: di1, di2: di2 });\n\nreturn [dataMsg, evs.length ? evs : null];"
+  },
+  {
+    "id": "inj_online",
+    "type": "inject",
+    "z": "tab_fake",
+    "name": "status = online (retained, tự gửi khi deploy)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "retain",
+        "v": "true",
+        "vt": "bool"
+      },
+      {
+        "p": "qos",
+        "v": "1",
+        "vt": "num"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "topic": "fioc/dev01/status",
+    "payload": "online",
+    "payloadType": "str",
+    "x": 170,
+    "y": 180,
+    "wires": [
+      [
+        "out_pub"
+      ]
+    ]
+  },
+  {
+    "id": "inj_offline",
+    "type": "inject",
+    "z": "tab_fake",
+    "name": "status = offline (retained)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "retain",
+        "v": "true",
+        "vt": "bool"
+      },
+      {
+        "p": "qos",
+        "v": "1",
+        "vt": "num"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 1,
+    "topic": "fioc/dev01/status",
+    "payload": "offline",
+    "payloadType": "str",
+    "x": 170,
+    "y": 240,
+    "wires": [
+      [
+        "out_pub"
+      ]
+    ]
+  },
+  {
+    "id": "inj_bad",
+    "type": "inject",
+    "z": "tab_fake",
+    "name": "gửi lệnh sai (ch=3) để thử rejected",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "qos",
+        "v": "1",
+        "vt": "num"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "fioc/dev01/cmd",
+    "payload": "{\"id\":\"thu-sai\",\"op\":\"do_set\",\"ch\":3,\"on\":true}",
+    "payloadType": "str",
+    "x": 210,
+    "y": 440,
+    "wires": [
+      [
+        "out_pub"
+      ]
+    ]
+  },
+  {
+    "id": "in_cmd",
+    "type": "mqtt in",
+    "z": "tab_fake",
+    "name": "fioc/dev01/cmd",
+    "topic": "fioc/dev01/cmd",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 320,
+    "wires": [
+      [
+        "fn_cmdfake"
+      ]
+    ]
+  },
+  {
+    "id": "fn_cmdfake",
+    "type": "function",
+    "z": "tab_fake",
+    "name": "thiết bị giả đáp lệnh",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 320,
+    "wires": [
+      [
+        "out_pub"
+      ],
+      [
+        "out_pub"
+      ]
+    ],
+    "func": "// Đáp lệnh theo ARCHITECTURE.md 7.5: {\"id\",\"op\":\"do_set\",\"ch\",\"on\"} -> ack {\"id\",\"result\":\"ok|rejected|error\",\"reason\"}\n// Output 1: ack. Output 2: event \"DO đổi lệnh\" (kèm nguồn lệnh).\nconst DEV = 'dev01';\nconst c = msg.payload;\nconst ack = (id, result, reason) => ({ topic: 'fioc/' + DEV + '/ack', qos: 1, retain: false,\n  payload: reason ? { id: id, result: result, reason: reason } : { id: id, result: result } });\nif (!c || typeof c !== 'object') { return [ack(null, 'error', 'payload không phải JSON object'), null]; }\nif (c.op !== 'do_set') { return [ack(c.id, 'rejected', 'thiết bị giả chỉ hỗ trợ op=do_set'), null]; }\nif (c.ch !== 1 && c.ch !== 2) { return [ack(c.id, 'rejected', 'ch phải là 1 hoặc 2'), null]; }\nif (typeof c.on !== 'boolean') { return [ack(c.id, 'rejected', 'on phải là true hoặc false'), null]; }\nconst st = flow.get('fake_do') || { 1: 1, 2: 0 };\nconst old = st[c.ch] ? 1 : 0;\nst[c.ch] = c.on ? 1 : 0;\nflow.set('fake_do', st);\nconst evt = (old !== st[c.ch]) ? { topic: 'fioc/' + DEV + '/event', qos: 1, retain: false,\n  payload: 'DO' + c.ch + ' đổi lệnh ' + (c.on ? 'ON' : 'OFF') + ' (nguồn: cmd, id ' + c.id + ')' } : null;\nreturn [ack(c.id, 'ok'), evt];"
+  },
+  {
+    "id": "out_pub",
+    "type": "mqtt out",
+    "z": "tab_fake",
+    "name": "publish lên broker",
+    "topic": "",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_local",
+    "x": 700,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "cm_dash",
+    "type": "comment",
+    "z": "tab_dash",
+    "name": "Dashboard FIOC: chỉ sửa \"tách điểm đo\" khi định dạng data đổi",
+    "info": "Mọi hiểu biết về định dạng JSON của data nằm ở node \"tách điểm đo\" (fn_split). Hằng DEV = dev01 nằm ở các topic mqtt in/out và ở node \"tạo lệnh cmd\" và \"tổng hợp thiết bị\".",
+    "x": 280,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "in_data",
+    "type": "mqtt in",
+    "z": "tab_dash",
+    "name": "fioc/dev01/data",
+    "topic": "fioc/dev01/data",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 100,
+    "wires": [
+      [
+        "fn_split"
+      ]
+    ]
+  },
+  {
+    "id": "in_status",
+    "type": "mqtt in",
+    "z": "tab_dash",
+    "name": "fioc/dev01/status",
+    "topic": "fioc/dev01/status",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 360,
+    "wires": [
+      [
+        "fn_device"
+      ]
+    ]
+  },
+  {
+    "id": "in_event",
+    "type": "mqtt in",
+    "z": "tab_dash",
+    "name": "fioc/dev01/event",
+    "topic": "fioc/dev01/event",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 460,
+    "wires": [
+      [
+        "fn_event"
+      ]
+    ]
+  },
+  {
+    "id": "in_ack",
+    "type": "mqtt in",
+    "z": "tab_dash",
+    "name": "fioc/dev01/ack",
+    "topic": "fioc/dev01/ack",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 640,
+    "wires": [
+      [
+        "fn_ack"
+      ]
+    ]
+  },
+  {
+    "id": "fn_split",
+    "type": "function",
+    "z": "tab_dash",
+    "name": "tách điểm đo",
+    "outputs": 7,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 370,
+    "y": 100,
+    "wires": [
+      [
+        "ui_gauge_ai1"
+      ],
+      [
+        "ui_gauge_ai2"
+      ],
+      [
+        "ui_chart"
+      ],
+      [
+        "tpl_ai",
+        "tpl_dio"
+      ],
+      [
+        "ui_sw_do1"
+      ],
+      [
+        "ui_sw_do2"
+      ],
+      [
+        "fn_device"
+      ]
+    ],
+    "func": "// ===== NƠI DUY NHẤT hiểu định dạng JSON của \"data\" (ĐỀ XUẤT, chưa chốt): mỗi điểm {v, st, seq, t, tv} =====\n// Output 1: AI1 -> ui-gauge          Output 2: AI2 -> ui-gauge\n// Output 3: AI1+AI2 (topic = tên)  -> ui-chart\n// Output 4: tất cả điểm            -> 2 ui-template (chip trạng thái AI, đèn DI/DO)\n// Output 5: DO1 (true/false)       -> ui-switch DO1 (hiện trạng thái THỰC do thiết bị báo)\n// Output 6: DO2                    -> ui-switch DO2\n// Output 7: dấu \"đã nhận bản tin\" + seq -> tổng hợp thiết bị (tuổi dữ liệu)\nconst STVI = { OK: 'Bình thường', OPEN_WIRE: 'Đứt dây', SHORT: 'Chập', OVER_RANGE: 'Vượt trên dải',\n  UNDER_RANGE: 'Dưới dải', COMM_ERROR: 'Lỗi giao tiếp', NOT_READY: 'Chưa sẵn sàng', OVERLOAD: 'Quá tải',\n  OPEN_LOAD: 'Hở tải', STALE: 'Dữ liệu cũ' };\nconst SEG_OK = [{ from: 0, color: '#ff9800' }, { from: 4, color: '#4caf50' }, { from: 20, color: '#ff9800' }];\nconst SEG_BAD = [{ from: 0, color: '#e53935' }];\nconst SEG_NR = [{ from: 0, color: '#9e9e9e' }];\n\nconst d = msg.payload;\nif (!d || typeof d !== 'object') { return null; }\n\nconst pts = {};\n['AI1', 'AI2', 'DI1', 'DI2', 'DO1', 'DO2'].forEach((id) => {\n  const p = d[id];\n  if (p && typeof p === 'object') {\n    // nr = NOT_READY: chưa có phần cứng / chưa đo (ví dụ AI trước mốc M1). Hiển thị trung tính, không phải lỗi.\n    pts[id] = { v: p.v, st: p.st, seq: p.seq, vi: STVI[p.st] || String(p.st), ok: p.st === 'OK', nr: p.st === 'NOT_READY' };\n  }\n});\n\nconst gauge = (p) => (p && typeof p.v === 'number')\n  ? { payload: p.nr ? 0 : p.v, ui_update: { segments: p.ok ? SEG_OK : (p.nr ? SEG_NR : SEG_BAD) } } : null;\n\nconst chart = [];\nif (pts.AI1 && typeof pts.AI1.v === 'number') { chart.push({ topic: 'AI1', payload: pts.AI1.v }); }\nif (pts.AI2 && typeof pts.AI2.v === 'number') { chart.push({ topic: 'AI2', payload: pts.AI2.v }); }\n\nreturn [\n  gauge(pts.AI1),\n  gauge(pts.AI2),\n  chart.length ? chart : null,\n  { payload: pts },\n  pts.DO1 ? { payload: !!pts.DO1.v } : null,\n  pts.DO2 ? { payload: !!pts.DO2.v } : null,\n  { topic: 'rx', payload: { seq: pts.AI1 ? pts.AI1.seq : null } }\n];"
+  },
+  {
+    "id": "ui_gauge_ai1",
+    "type": "ui-gauge",
+    "z": "tab_dash",
+    "name": "AI1",
+    "group": "g_ai",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "AI1",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "mA",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#ff9800"
+      },
+      {
+        "from": "4",
+        "color": "#4caf50"
+      },
+      {
+        "from": "20",
+        "color": "#ff9800"
+      }
+    ],
+    "min": 0,
+    "max": 24,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 700,
+    "y": 60,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_gauge_ai2",
+    "type": "ui-gauge",
+    "z": "tab_dash",
+    "name": "AI2",
+    "group": "g_ai",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "AI2",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "mA",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#ff9800"
+      },
+      {
+        "from": "4",
+        "color": "#4caf50"
+      },
+      {
+        "from": "20",
+        "color": "#ff9800"
+      }
+    ],
+    "min": 0,
+    "max": 24,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 700,
+    "y": 130,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_chart",
+    "type": "ui-chart",
+    "z": "tab_dash",
+    "group": "g_chart",
+    "name": "AI1 và AI2 theo thời gian",
+    "label": "",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "thời gian",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "mA",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "24",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 2,
+    "showLegend": true,
+    "removeOlder": 5,
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#0095FF",
+      "#FF7F0E",
+      "#2CA02C",
+      "#A347E1",
+      "#D62728",
+      "#FF9896",
+      "#9467BD",
+      "#C5B0D5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 6,
+    "className": "",
+    "interpolation": "linear",
+    "x": 700,
+    "y": 200,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tpl_device",
+    "type": "ui-template",
+    "z": "tab_dash",
+    "group": "g_dev",
+    "page": "",
+    "ui": "",
+    "name": "trạng thái thiết bị",
+    "order": 1,
+    "width": "12",
+    "height": "1",
+    "head": "",
+    "format": "<template>\n  <div v-if=\"msg && msg.payload\" class=\"dev\">\n    <span class=\"chip\" :class=\"msg.payload.online === true ? 'ok' : (msg.payload.online === false ? 'bad' : 'unk')\">\n      {{ msg.payload.online === true ? 'ONLINE' : (msg.payload.online === false ? 'OFFLINE' : 'CHƯA CÓ STATUS') }}\n    </span>\n    <span class=\"cell\">Mã thiết bị: <b>{{ msg.payload.dev }}</b></span>\n    <span class=\"cell\">Tuổi dữ liệu: <b :class=\"{ late: msg.payload.stale }\">{{ msg.payload.ageText }}</b>\n      <span v-if=\"msg.payload.stale && msg.payload.age !== null\" class=\"late\"> (quá hạn)</span></span>\n    <span class=\"cell\">seq (AI1): <b>{{ msg.payload.seq !== null && msg.payload.seq !== undefined ? msg.payload.seq : '—' }}</b></span>\n    <span v-if=\"msg.payload.detail\" class=\"cell small\">status: {{ msg.payload.detail }}</span>\n  </div>\n  <div v-else>Đang chờ dữ liệu…</div>\n</template>\n<style>\n.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;margin:2px 6px 2px 8px}\n.chip.ok{background:#2e7d32}.chip.bad{background:#c62828}.chip.warn{background:#ef6c00}.chip.unk{background:#757575}\n.lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:#9e9e9e;margin-right:6px;vertical-align:middle;border:1px solid #616161}\n.lamp.on{background:#2e7d32;border-color:#1b5e20;box-shadow:0 0 6px #66bb6a}\n.cell{display:inline-block;margin:4px 18px 4px 0;white-space:nowrap}\n.small{opacity:.7;font-size:.85em}\n.late{color:#c62828}</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 700,
+    "y": 270,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tpl_ai",
+    "type": "ui-template",
+    "z": "tab_dash",
+    "group": "g_ai",
+    "page": "",
+    "ui": "",
+    "name": "trạng thái AI",
+    "order": 3,
+    "width": "6",
+    "height": "2",
+    "head": "",
+    "format": "<template>\n  <div v-if=\"msg && msg.payload\">\n    <div v-for=\"id in ['AI1','AI2']\" :key=\"id\" style=\"margin:4px 0\">\n      <span v-if=\"msg.payload[id]\">\n        <b>{{ id }}</b>:\n        <b>{{ (typeof msg.payload[id].v === 'number' && !msg.payload[id].nr) ? msg.payload[id].v.toFixed(2) + ' mA' : '—' }}</b>\n        <span class=\"chip\" :class=\"msg.payload[id].ok ? 'ok' : (msg.payload[id].nr ? 'unk' : 'bad')\">\n          {{ msg.payload[id].ok ? 'OK' : ((msg.payload[id].nr ? '' : '⚠ ') + msg.payload[id].st + ' — ' + msg.payload[id].vi) }}\n        </span>\n        <span class=\"small\">seq {{ msg.payload[id].seq }}</span>\n      </span>\n      <span v-else><b>{{ id }}</b>: chưa có dữ liệu</span>\n    </div>\n  </div>\n  <div v-else>Đang chờ dữ liệu…</div>\n</template>\n<style>\n.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;margin:2px 6px 2px 8px}\n.chip.ok{background:#2e7d32}.chip.bad{background:#c62828}.chip.warn{background:#ef6c00}.chip.unk{background:#757575}\n.lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:#9e9e9e;margin-right:6px;vertical-align:middle;border:1px solid #616161}\n.lamp.on{background:#2e7d32;border-color:#1b5e20;box-shadow:0 0 6px #66bb6a}\n.cell{display:inline-block;margin:4px 18px 4px 0;white-space:nowrap}\n.small{opacity:.7;font-size:.85em}\n.late{color:#c62828}</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 700,
+    "y": 330,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tpl_dio",
+    "type": "ui-template",
+    "z": "tab_dash",
+    "group": "g_dio",
+    "page": "",
+    "ui": "",
+    "name": "đèn DI / DO",
+    "order": 1,
+    "width": "6",
+    "height": "3",
+    "head": "",
+    "format": "<template>\n  <div v-if=\"msg && msg.payload\">\n    <div v-for=\"row in [{t:'Đầu vào số (DI)', ids:['DI1','DI2']}, {t:'Ngõ ra số (DO, trạng thái thiết bị báo)', ids:['DO1','DO2']}]\" :key=\"row.t\" style=\"margin-bottom:8px\">\n      <div class=\"small\">{{ row.t }}</div>\n      <span v-for=\"id in row.ids\" :key=\"id\" class=\"cell\">\n        <span class=\"lamp\" :class=\"msg.payload[id] && msg.payload[id].v ? 'on' : ''\"></span>\n        <b>{{ id }}</b> {{ msg.payload[id] ? (msg.payload[id].v ? 'ON' : 'OFF') : '—' }}\n        <span v-if=\"msg.payload[id] && !msg.payload[id].ok\" class=\"chip bad\">{{ msg.payload[id].st }}</span>\n      </span>\n    </div>\n  </div>\n  <div v-else>Đang chờ dữ liệu…</div>\n</template>\n<style>\n.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;margin:2px 6px 2px 8px}\n.chip.ok{background:#2e7d32}.chip.bad{background:#c62828}.chip.warn{background:#ef6c00}.chip.unk{background:#757575}\n.lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:#9e9e9e;margin-right:6px;vertical-align:middle;border:1px solid #616161}\n.lamp.on{background:#2e7d32;border-color:#1b5e20;box-shadow:0 0 6px #66bb6a}\n.cell{display:inline-block;margin:4px 18px 4px 0;white-space:nowrap}\n.small{opacity:.7;font-size:.85em}\n.late{color:#c62828}</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 700,
+    "y": 390,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "fn_device",
+    "type": "function",
+    "z": "tab_dash",
+    "name": "tổng hợp thiết bị (status, tuổi dữ liệu)",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 270,
+    "wires": [
+      [
+        "tpl_device"
+      ]
+    ],
+    "func": "// Ba nguồn vào, phân biệt bằng msg.topic:\n//   'rx'            từ \"tách điểm đo\": vừa nhận một bản tin data\n//   'tick'          nút inject mỗi 1 s: làm tuổi dữ liệu chạy\n//   .../status      bản tin status (retained; LWT = offline)\n// Tuổi dữ liệu = giờ laptop lúc nhận bản tin cuối (không phụ thuộc đồng hồ thiết bị).\nconst DEV = 'dev01';\nconst STALE_S = 5;   // quá 5 s không có data thì tô đỏ (ngưỡng hiển thị của dashboard, không phải của firmware)\nconst s = context.get('s') || { rx: null, seq: null, online: null, detail: '' };\nconst k = msg.topic || '';\nconst now = Date.now();\nif (k === 'rx') {\n  s.rx = now; s.seq = msg.payload.seq;\n} else if (k.endsWith('/status')) {\n  // Định dạng status chưa chốt (ARCHITECTURE.md 7.5: \"online + phiên bản, IP, uptime; LWT = offline\").\n  // Chấp nhận chữ hoặc JSON: bắt đầu bằng \"offline\" thì là offline, ngược lại là online.\n  const raw = msg.payload;\n  const txt = (raw && typeof raw === 'object') ? JSON.stringify(raw) : String(raw);\n  const low = txt.trim().toLowerCase();\n  s.online = !low.startsWith('offline');\n  s.detail = (low === 'online' || low === 'offline') ? '' : txt;\n}\ncontext.set('s', s);\nconst age = (s.rx === null) ? null : Math.max(0, (now - s.rx) / 1000);\nreturn { payload: { dev: DEV, online: s.online, detail: s.detail, age: age,\n  ageText: age === null ? 'chưa có bản tin' : Math.floor(age) + ' s', seq: s.seq,\n  stale: age === null || age > STALE_S } };"
+  },
+  {
+    "id": "inj_tick",
+    "type": "inject",
+    "z": "tab_dash",
+    "name": "tick 1 giây",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.5,
+    "topic": "tick",
+    "payload": "",
+    "payloadType": "date",
+    "x": 140,
+    "y": 200,
+    "wires": [
+      [
+        "fn_device",
+        "fn_ack"
+      ]
+    ]
+  },
+  {
+    "id": "fn_event",
+    "type": "function",
+    "z": "tab_dash",
+    "name": "ghi nhật ký sự kiện",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 460,
+    "wires": [
+      [
+        "tpl_event"
+      ]
+    ],
+    "func": "// Định dạng event chưa chốt (ARCHITECTURE.md 7.5: lỗi xuất hiện/hết, DI đổi, DO đổi kèm nguồn lệnh).\n// Chấp nhận chữ hoặc JSON; JSON thì hiện nguyên chuỗi. Giờ ghi là giờ laptop lúc nhận.\nconst raw = msg.payload;\nconst text = (raw && typeof raw === 'object') ? JSON.stringify(raw) : String(raw);\nconst p2 = (x) => (x < 10 ? '0' : '') + x;\nconst d = new Date();\nconst ts = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());\nconst items = context.get('items') || [];\nitems.unshift({ ts: ts, text: text });\nif (items.length > 30) { items.length = 30; }\ncontext.set('items', items);\nreturn { payload: { items: items } };"
+  },
+  {
+    "id": "tpl_event",
+    "type": "ui-template",
+    "z": "tab_dash",
+    "group": "g_evt",
+    "page": "",
+    "ui": "",
+    "name": "nhật ký sự kiện",
+    "order": 1,
+    "width": "12",
+    "height": "4",
+    "head": "",
+    "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.items.length\" style=\"max-height:220px;overflow:auto;font-family:monospace\">\n    <div v-for=\"(e, i) in msg.payload.items\" :key=\"i\"><span class=\"small\">{{ e.ts }}</span>&nbsp; {{ e.text }}</div>\n  </div>\n  <div v-else class=\"small\">Chưa có sự kiện nào (sự kiện hiện khi có lỗi xuất hiện/hết, DI đổi, DO đổi lệnh).</div>\n</template>\n<style>\n.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;margin:2px 6px 2px 8px}\n.chip.ok{background:#2e7d32}.chip.bad{background:#c62828}.chip.warn{background:#ef6c00}.chip.unk{background:#757575}\n.lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:#9e9e9e;margin-right:6px;vertical-align:middle;border:1px solid #616161}\n.lamp.on{background:#2e7d32;border-color:#1b5e20;box-shadow:0 0 6px #66bb6a}\n.cell{display:inline-block;margin:4px 18px 4px 0;white-space:nowrap}\n.small{opacity:.7;font-size:.85em}\n.late{color:#c62828}</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 700,
+    "y": 460,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_sw_do1",
+    "type": "ui-switch",
+    "z": "tab_dash",
+    "name": "DO1",
+    "label": "DO1",
+    "group": "g_ctl",
+    "order": 1,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "decouple": true,
+    "topic": "1",
+    "topicType": "str",
+    "style": "",
+    "className": "",
+    "layout": "row-spread",
+    "clickableArea": "switch",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "",
+    "x": 140,
+    "y": 540,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "ui_sw_do2",
+    "type": "ui-switch",
+    "z": "tab_dash",
+    "name": "DO2",
+    "label": "DO2",
+    "group": "g_ctl",
+    "order": 2,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "decouple": true,
+    "topic": "2",
+    "topicType": "str",
+    "style": "",
+    "className": "",
+    "layout": "row-spread",
+    "clickableArea": "switch",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "",
+    "x": 140,
+    "y": 580,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "fn_cmd",
+    "type": "function",
+    "z": "tab_dash",
+    "name": "tạo lệnh cmd",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 560,
+    "wires": [
+      [
+        "out_cmd"
+      ],
+      [
+        "fn_ack"
+      ]
+    ],
+    "func": "// Công tắc -> {\"id\",\"op\":\"do_set\",\"ch\",\"on\"} (ARCHITECTURE.md 7.5). msg.topic của công tắc = số kênh (\"1\"/\"2\").\n// Output 1: publish lên fioc/dev01/cmd (QoS 1). Output 2: ghi nhận \"đã gửi\" để chờ ack.\nconst DEV = 'dev01';\nconst ch = Number(msg.topic);\nconst on = (msg.payload === true);\nconst id = 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);\nreturn [\n  { topic: 'fioc/' + DEV + '/cmd', qos: 1, retain: false, payload: { id: id, op: 'do_set', ch: ch, on: on } },\n  { topic: 'sent', payload: { id: id, ch: ch, on: on } }\n];"
+  },
+  {
+    "id": "out_cmd",
+    "type": "mqtt out",
+    "z": "tab_dash",
+    "name": "publish cmd",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_local",
+    "x": 560,
+    "y": 540,
+    "wires": []
+  },
+  {
+    "id": "fn_ack",
+    "type": "function",
+    "z": "tab_dash",
+    "name": "đối chiếu ack",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 640,
+    "wires": [
+      [
+        "tpl_ack"
+      ]
+    ],
+    "func": "// Ba nguồn vào, phân biệt bằng msg.topic: 'sent' (vừa gửi lệnh), 'tick' (kiểm quá hạn), .../ack (thiết bị trả lời).\n// ack: {\"id\",\"result\":\"ok|rejected|error\",\"reason\"}. Quá 5 s không có ack thì ghi \"timeout\" (ngưỡng của dashboard).\nconst TIMEOUT_MS = 5000;\nconst p2 = (x) => (x < 10 ? '0' : '') + x;\nconst hhmmss = (t) => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); };\nconst log = context.get('log') || [];\nconst k = msg.topic || '';\nconst now = Date.now();\nlet dirty = false;\n\nif (k === 'sent') {\n  const c = msg.payload;\n  log.unshift({ id: c.id, ts: hhmmss(now), sentAt: now, desc: 'DO' + c.ch + ' → ' + (c.on ? 'ON' : 'OFF'), result: 'pending', reason: '' });\n  dirty = true;\n} else if (k.endsWith('/ack')) {\n  const a = msg.payload || {};\n  const e = log.find((x) => x.id === a.id);\n  if (e) { e.result = String(a.result); e.reason = a.reason || ''; e.ackAt = hhmmss(now); }\n  else { log.unshift({ id: a.id, ts: hhmmss(now), sentAt: now, desc: '(ack của lệnh không do dashboard này gửi)', result: String(a.result), reason: a.reason || '' }); }\n  dirty = true;\n} else if (k === 'tick') {\n  log.forEach((x) => { if (x.result === 'pending' && now - x.sentAt > TIMEOUT_MS) { x.result = 'timeout'; dirty = true; } });\n}\nif (log.length > 6) { log.length = 6; }\ncontext.set('log', log);\nreturn dirty ? { payload: { items: log } } : null;"
+  },
+  {
+    "id": "tpl_ack",
+    "type": "ui-template",
+    "z": "tab_dash",
+    "group": "g_ctl",
+    "page": "",
+    "ui": "",
+    "name": "kết quả lệnh",
+    "order": 3,
+    "width": "6",
+    "height": "3",
+    "head": "",
+    "format": "<template>\n  <div v-if=\"msg && msg.payload && msg.payload.items.length\">\n    <div v-for=\"e in msg.payload.items\" :key=\"e.id + e.ts\" style=\"margin:3px 0\">\n      <span class=\"small\">{{ e.ts }}</span>&nbsp; <b>{{ e.desc }}</b>\n      <span class=\"chip\" :class=\"e.result === 'ok' ? 'ok' : (e.result === 'rejected' ? 'warn' : (e.result === 'pending' ? 'unk' : 'bad'))\">\n        {{ e.result === 'pending' ? 'đang chờ ack…' : (e.result === 'timeout' ? 'không có ack sau 5 s' : e.result) }}\n      </span>\n      <span v-if=\"e.reason\" class=\"small\">{{ e.reason }}</span>\n    </div>\n  </div>\n  <div v-else class=\"small\">Gạt công tắc để gửi lệnh. Công tắc hiện trạng thái DO do thiết bị báo trong data (không tự đổi khi chưa có ack).</div>\n</template>\n<style>\n.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;margin:2px 6px 2px 8px}\n.chip.ok{background:#2e7d32}.chip.bad{background:#c62828}.chip.warn{background:#ef6c00}.chip.unk{background:#757575}\n.lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:#9e9e9e;margin-right:6px;vertical-align:middle;border:1px solid #616161}\n.lamp.on{background:#2e7d32;border-color:#1b5e20;box-shadow:0 0 6px #66bb6a}\n.cell{display:inline-block;margin:4px 18px 4px 0;white-space:nowrap}\n.small{opacity:.7;font-size:.85em}\n.late{color:#c62828}</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 700,
+    "y": 640,
+    "wires": [
+      []
+    ]
+  }
+]

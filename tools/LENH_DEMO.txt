@@ -1,0 +1,92 @@
+LENH MO DEMO FIOC (node01 -> gateway -> Mosquitto -> Node-RED -> ThingsBoard Cloud)
+Viet 20/12/2026. Copy tung lenh vao CMD (Win+R -> cmd). Moi cua so de mo suot buoi demo.
+
+==================================================================
+0. TRUOC BUOI DEMO (lam o nha)
+==================================================================
+- Doi token fioc-gw01 (ThingsBoard -> Devices -> fioc-gw01 -> Manage credentials),
+  roi dan token moi vao Node-RED (server "ThingsBoard Cloud" -> Security -> Username) -> Deploy.
+- Laptop: Settings -> System -> Power -> "Sleep" = Never khi cam sac (ngu may la mat du lieu).
+- Mang o phong bao ve phai co Internet (ThingsBoard Cloud). Khong co thi chi demo duoc Node-RED.
+- Tranh 13:30-14:00 ngay 23/12/2026: ThingsBoard bao tri.
+
+==================================================================
+1. CUA SO 1: BROKER MOSQUITTO (bat truoc tien)
+==================================================================
+"C:\Program Files\mosquitto\mosquitto.exe" -c "%USERPROFILE%\mosquitto\fioc.conf" -v
+
+Neu bao loi cong 1883 dang bi dung: service Mosquitto chay ngam da tu bat lai.
+Mo CMD "Run as administrator" roi chay 2 lenh sau, xong chay lai lenh tren:
+sc stop mosquitto
+sc config mosquitto start= demand
+
+Kiem: chi duoc co MOT dong 0.0.0.0:1883
+netstat -ano | findstr :1883 | findstr LISTENING
+
+==================================================================
+2. CUA SO 2: NODE-RED
+==================================================================
+node-red
+
+Editor:     http://localhost:1880
+Dashboard:  http://localhost:1880/dashboard
+Tab "FIOC thiet bi gia" phai dang Disabled (neu khong se lan du lieu gia).
+
+==================================================================
+3. IP LAPTOP (doi mang la doi IP -> phai cai lai cho board)
+==================================================================
+ipconfig
+
+Ghi lai dong "IPv4 Address" cua adapter Wi-Fi (o nha la 192.168.1.16).
+
+==================================================================
+4. BOARD B (GATEWAY, COM19): chi lam khi DOI MANG hoac DOI IP
+==================================================================
+Mo shortcut "ESP-IDF 5.5 CMD" (hoac PowerShell) roi:
+idf.py -p COM19 monitor
+
+Luu y: MO monitor la board bi RESET. Dong monitor (Ctrl+]) thi khong reset.
+Go trong console cua board (dau nhac fioc>):
+wifi set <TEN_WIFI> <MAT_KHAU>
+mqtt set mqtt://<IP_LAPTOP>:1883
+reboot
+
+Sau khi boot phai thay dong:  app_mqtt: da noi broker mqtt://<IP_LAPTOP>:1883
+Kiem them:  net   (co IP)
+
+Board A (node, COM18) khong can doi gi: noi voi board B bang ESP-NOW.
+
+==================================================================
+5. KIEM DU LIEU CHAY (cua so 3, xem xong Ctrl+C)
+==================================================================
+"C:\Program Files\mosquitto\mosquitto_sub.exe" -h localhost -t "fioc/node01/#" -v
+
+Thay fioc/node01/data moi ~2 s la dung.
+Sau do: Node-RED tab Debug co "v1/gateway/telemetry", ThingsBoard -> Dashboards -> FIOC chay.
+
+==================================================================
+5b. THINGSBOARD (can Internet)
+==================================================================
+Dashboard:  https://thingsboard.cloud  -> Dashboards -> FIOC
+Device:     fioc-gw01 (gateway, token nam trong Node-RED), fioc-node01 (tu tao)
+
+Muon bang Alarms / bang trang thai hien ngay (vd vua tao alarm rule):
+vao Node-RED bam Deploy 1 lan -> flow gui lai cac khoa *_st.
+
+Demo alarm: rut day cam bien AI1 ~10 s -> AI1_st = OPEN_WIRE, alarm Major.
+Cam lai -> alarm Cleared. Moi lan tao alarm ton 1/200 luot cua goi Free.
+
+Han muc goi Free (doc o Home -> Usage): 1M data point, 500K ban tin.
+Flow dang gui moi 10 s (~780K diem/thang). Ngoai gio test co the
+Disable tab "FIOC -> ThingsBoard" trong Node-RED cho do ton.
+Chi tiet: docs\THINGSBOARD_SETUP.md
+
+==================================================================
+6. LOI HAY GAP
+==================================================================
+- mosquitto_sub (localhost) khong thay gi, nhung board bao da noi broker:
+  service Mosquitto chiem 127.0.0.1:1883 -> lam lai muc 1 (sc stop ...).
+- Board khong noi duoc broker: sai IP trong mqtt_uri (muc 3-4), hoac Windows Firewall
+  chan cong 1883 khi mang bi xep loai Public.
+- Node-RED "TB gateway" dung o connecting: mang chan cong 8883 hoac khong co Internet.
+- Dashboard ThingsBoard dung im: xem Node-RED con chay khong, laptop co ngu khong.

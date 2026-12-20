@@ -1,0 +1,13 @@
+# build output
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+
+# editor
+.vscode/
+.cache/
+build_log.txt
+
+# mô hình 3D của PCB (người khác vẽ, file lớn), không đưa vào repo
+*.step

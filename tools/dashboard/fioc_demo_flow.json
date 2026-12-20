@@ -1,0 +1,354 @@
+[
+  {
+    "id": "tab_fake",
+    "type": "tab",
+    "label": "FIOC thiết bị giả",
+    "disabled": false,
+    "info": "Giả lập gateway: publish dữ liệu mẫu lên broker. Tắt tab này khi dùng board thật."
+  },
+  {
+    "id": "tab_dash",
+    "type": "tab",
+    "label": "FIOC dashboard",
+    "disabled": false,
+    "info": "Đọc dữ liệu từ broker và tách ra cho từng ô. Gắn node ui-gauge / ui-chart / ui-text vào các debug node."
+  },
+  {
+    "id": "broker_local",
+    "type": "mqtt-broker",
+    "name": "Mosquitto trên laptop",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "inj_fake",
+    "type": "inject",
+    "z": "tab_fake",
+    "name": "mỗi 1 giây",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 80,
+    "wires": [
+      [
+        "fn_fake"
+      ]
+    ]
+  },
+  {
+    "id": "fn_fake",
+    "type": "function",
+    "z": "tab_fake",
+    "name": "tạo process image giả",
+    "func": "// Thiết bị giả: phát process image đúng định dạng ĐỀ XUẤT của fioc (xem docs/DASHBOARD_SETUP.md mục 6).\n// Khi có board thật thì tắt tab này (tab \"FIOC thiết bị giả\").\nlet n = (context.get('n') || 0) + 1;\ncontext.set('n', n);\nconst t = Date.now();\nconst pt = (v, st) => ({ v: v, st: st, seq: n, t: t, tv: true });\nconst r2 = (x) => Math.round(x * 100) / 100;\n\nconst ai1 = 12 + 6 * Math.sin(n / 10);                 // dao động 6..18 mA\nconst openWire = (n % 60) >= 50;                        // 10 giây cuối mỗi phút: AI2 \"đứt dây\"\nconst ai2 = openWire ? 0 : 4 + 16 * Math.abs(Math.sin(n / 25));\n\nmsg.topic = 'fioc/dev01/data';\nmsg.qos = 0;\nmsg.retain = false;\nmsg.payload = {\n  AI1: pt(r2(ai1), 'OK'),\n  AI2: pt(r2(ai2), openWire ? 'OPEN_WIRE' : 'OK'),\n  DI1: pt((n % 20) < 10 ? 1 : 0, 'OK'),\n  DI2: pt((n % 30) < 5 ? 1 : 0, 'OK'),\n  DO1: pt(1, 'OK'),\n  DO2: pt(0, 'OK')\n};\nreturn msg;",
+    "x": 370,
+    "y": 80,
+    "wires": [
+      [
+        "out_pub"
+      ]
+    ],
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "inj_online",
+    "type": "inject",
+    "z": "tab_fake",
+    "name": "status = online (retained)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "retain",
+        "v": "true",
+        "vt": "bool"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "fioc/dev01/status",
+    "payload": "online",
+    "payloadType": "str",
+    "x": 170,
+    "y": 160,
+    "wires": [
+      [
+        "out_pub"
+      ]
+    ]
+  },
+  {
+    "id": "inj_offline",
+    "type": "inject",
+    "z": "tab_fake",
+    "name": "status = offline (retained)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "retain",
+        "v": "true",
+        "vt": "bool"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "fioc/dev01/status",
+    "payload": "offline",
+    "payloadType": "str",
+    "x": 170,
+    "y": 220,
+    "wires": [
+      [
+        "out_pub"
+      ]
+    ]
+  },
+  {
+    "id": "out_pub",
+    "type": "mqtt out",
+    "z": "tab_fake",
+    "name": "publish lên broker",
+    "topic": "",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_local",
+    "x": 640,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "in_data",
+    "type": "mqtt in",
+    "z": "tab_dash",
+    "name": "fioc/+/data",
+    "topic": "fioc/+/data",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "fn_split"
+      ]
+    ]
+  },
+  {
+    "id": "fn_split",
+    "type": "function",
+    "z": "tab_dash",
+    "name": "tách điểm đo",
+    "func": "// Tách một bản tin \"data\" thành các thông điệp riêng cho từng ô trên dashboard.\n// Output 1: AI1 (payload = số mA)      -> gắn ui-gauge\n// Output 2: AI2 (payload = số mA)      -> gắn ui-gauge\n// Output 3: AI1 + AI2 (msg.topic = tên) -> gắn ui-chart (mỗi topic là một đường)\n// Output 4: một dòng chữ DI/DO         -> gắn ui-text\nconst d = msg.payload;\nif (!d || typeof d !== 'object') { return null; }\nconst dev = (msg.topic || '').split('/')[1] || '?';\nconst outs = [null, null, null, null];\n\nconst ai1 = d.AI1, ai2 = d.AI2;\nif (ai1) { outs[0] = { payload: ai1.v, status: ai1.st }; }\nif (ai2) { outs[1] = { payload: ai2.v, status: ai2.st }; }\n\nconst chart = [];\nif (ai1) { chart.push({ topic: 'AI1', payload: ai1.v }); }\nif (ai2) { chart.push({ topic: 'AI2', payload: ai2.v }); }\nouts[2] = chart.length ? chart : null;\n\nconst f = (p) => p ? (p.v ? 'ON' : 'OFF') : '-';\nouts[3] = { payload: '[' + dev + ']  DI1=' + f(d.DI1) + '  DI2=' + f(d.DI2) +\n                      '  DO1=' + f(d.DO1) + '  DO2=' + f(d.DO2) };\nreturn outs;",
+    "x": 340,
+    "y": 100,
+    "wires": [
+      [
+        "dbg_ai1"
+      ],
+      [
+        "dbg_ai2"
+      ],
+      [
+        "dbg_chart"
+      ],
+      [
+        "dbg_txt"
+      ]
+    ],
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "dbg_ai1",
+    "type": "debug",
+    "z": "tab_dash",
+    "name": "AI1 → gắn ui-gauge",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 640,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "dbg_ai2",
+    "type": "debug",
+    "z": "tab_dash",
+    "name": "AI2 → gắn ui-gauge",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 640,
+    "y": 90,
+    "wires": []
+  },
+  {
+    "id": "dbg_chart",
+    "type": "debug",
+    "z": "tab_dash",
+    "name": "AI1+AI2 → gắn ui-chart",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 650,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "dbg_txt",
+    "type": "debug",
+    "z": "tab_dash",
+    "name": "DI/DO → gắn ui-text",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 640,
+    "y": 190,
+    "wires": []
+  },
+  {
+    "id": "in_status",
+    "type": "mqtt in",
+    "z": "tab_dash",
+    "name": "fioc/+/status",
+    "topic": "fioc/+/status",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 300,
+    "wires": [
+      [
+        "fn_status"
+      ]
+    ]
+  },
+  {
+    "id": "fn_status",
+    "type": "function",
+    "z": "tab_dash",
+    "name": "ghép tên thiết bị",
+    "func": "// \"status\" do firmware gửi retained: online / offline (LWT). Có thể là chữ hoặc JSON.\nconst dev = (msg.topic || '').split('/')[1] || '?';\nlet s;\nif (msg.payload && typeof msg.payload === 'object') {\n  s = msg.payload.state || JSON.stringify(msg.payload);\n} else {\n  s = String(msg.payload);\n}\nmsg.payload = dev + ': ' + s;\nreturn msg;",
+    "x": 360,
+    "y": 300,
+    "wires": [
+      [
+        "dbg_status"
+      ]
+    ],
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "dbg_status",
+    "type": "debug",
+    "z": "tab_dash",
+    "name": "trạng thái thiết bị → gắn ui-text",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 680,
+    "y": 300,
+    "wires": []
+  }
+]

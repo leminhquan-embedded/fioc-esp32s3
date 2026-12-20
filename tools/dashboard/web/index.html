@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIOC dashboard</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#eef0f3; --card:#ffffff; --text:#1d232b; --muted:#6b7683; --line:#d9dee4;
+  --ok:#2e7d32; --bad:#c62828; --warn:#ef6c00; --unk:#757575; --ai1:#1f77d4; --ai2:#ef7d14; --track:#e6e9ed;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14181d; --card:#1e242b; --text:#e6e9ed; --muted:#98a2ae; --line:#323a43; --track:#2c343d;
+         --ok:#43a047; --bad:#e53935; --warn:#fb8c00; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0 8px 0 0}
+header label{color:var(--muted);font-size:12px}
+header input{padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text);font:inherit}
+header button{padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer}
+#brk{margin-left:auto}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;padding:12px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
+.card h2{font-size:14px;margin:0 0 8px;font-weight:600}
+.c12{grid-column:span 12}.c6{grid-column:span 6}
+@media (max-width:820px){.c6{grid-column:span 12}}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;background:var(--unk);margin-right:6px}
+.chip.ok{background:var(--ok)}.chip.bad{background:var(--bad)}.chip.warn{background:var(--warn)}
+.item{margin-right:18px;white-space:nowrap}
+.late{color:var(--bad);font-weight:600}
+.muted{color:var(--muted);font-size:12px}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gauge{text-align:center}
+.gauge svg{width:100%;max-width:240px;height:auto}
+.gauge .val{font-size:26px;font-weight:700;margin-top:-8px}
+.gauge .name{font-weight:600}
+.pt{margin:4px 0}
+canvas{width:100%;height:260px;display:block}
+.legend span{margin-right:14px}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--track);border:1px solid var(--muted);vertical-align:middle;margin-right:6px}
+.lamp.on{background:var(--ok);border-color:var(--ok);box-shadow:0 0 6px var(--ok)}
+.cell{display:inline-block;margin:4px 18px 4px 0;white-space:nowrap}
+.sw{display:flex;align-items:center;gap:10px;margin:6px 0}
+.sw button{width:46px;height:24px;border-radius:12px;border:0;background:var(--track);position:relative;cursor:pointer;padding:0}
+.sw button::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:left .15s}
+.sw button.on{background:var(--ok)}
+.sw button.on::after{left:25px;background:#fff}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;max-height:230px;overflow:auto}
+.log div{padding:1px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>FIOC &mdash; Field I/O Controller</h1>
+  <label>Broker (WebSocket) <input id="inBroker" size="22"></label>
+  <label>Mã thiết bị <input id="inDev" size="8"></label>
+  <button id="btnConn">Kết nối lại</button>
+  <span id="brk"><span class="chip" id="brkChip">chưa kết nối</span></span>
+</header>
+
+<main>
+  <section class="card c12">
+    <h2>Thiết bị <span id="devName"></span></h2>
+    <span class="chip" id="devChip">CHƯA CÓ STATUS</span>
+    <span class="item">Tuổi dữ liệu: <b id="age">chưa có bản tin</b></span>
+    <span class="item">seq (AI1): <b id="seq">&mdash;</b></span>
+    <span class="item muted" id="detail"></span>
+  </section>
+
+  <section class="card c6">
+    <h2>Đầu vào tương tự 4&ndash;20 mA (AI)</h2>
+    <div class="gauges">
+      <div class="gauge"><div class="name">AI1</div><div id="g1"></div><div class="val" id="v1">&mdash;</div></div>
+      <div class="gauge"><div class="name">AI2</div><div id="g2"></div><div class="val" id="v2">&mdash;</div></div>
+    </div>
+    <div id="aiStatus"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Đồ thị AI1, AI2 (5 phút gần nhất)</h2>
+    <canvas id="chart"></canvas>
+    <div class="legend muted"><span><i style="background:var(--ai1)"></i>AI1</span><span><i style="background:var(--ai2)"></i>AI2</span><span>mA</span></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Đầu vào / ngõ ra số</h2>
+    <div class="muted">Đầu vào số (DI)</div>
+    <div id="di"></div>
+    <div class="muted" style="margin-top:8px">Ngõ ra số (DO, trạng thái thiết bị báo trong data)</div>
+    <div id="do"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Điều khiển DO (gửi lệnh cmd, chờ ack)</h2>
+    <div class="sw"><button id="sw1" title="DO1"></button><b>DO1</b></div>
+    <div class="sw"><button id="sw2" title="DO2"></button><b>DO2</b></div>
+    <div class="muted">Công tắc hiện trạng thái DO do thiết bị báo; gạt để gửi lệnh đảo trạng thái đó.</div>
+    <div id="acks" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card c12">
+    <h2>Nhật ký sự kiện (topic event)</h2>
+    <div class="log" id="events"><div class="muted">Chưa có sự kiện nào.</div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+// ============================================================================
+// 1. MQTT 3.1.1 qua WebSocket, tự viết, đủ dùng cho dashboard:
+//    CONNECT, SUBSCRIBE, PUBLISH (QoS 0/1, nhận retained), PINGREQ. Không có thư viện ngoài.
+// ============================================================================
+const enc = new TextEncoder(), dec = new TextDecoder();
+const u16 = (n) => new Uint8Array([n >> 8, n & 255]);
+const concat = (arr) => { let n = 0; arr.forEach((a) => n += a.length); const o = new Uint8Array(n); let p = 0; arr.forEach((a) => { o.set(a, p); p += a.length; }); return o; };
+const str = (s) => { const b = enc.encode(s); return concat([u16(b.length), b]); };
+const remLen = (n) => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return new Uint8Array(o); };
+const packet = (b0, body) => concat([new Uint8Array([b0]), remLen(body.length), body]);
+
+class Mqtt {
+  constructor(url, handlers) { this.url = url; this.h = handlers; this.buf = new Uint8Array(0); this.pid = 1; this.ws = null; this.ping = null; }
+  open() {
+    this.close();
+    this.buf = new Uint8Array(0);
+    const ws = this.ws = new WebSocket(this.url, "mqtt");
+    ws.binaryType = "arraybuffer";
+    ws.onopen = () => {
+      const cid = "fioc-web-" + Math.random().toString(16).slice(2, 8);
+      // CONNECT: tên giao thức "MQTT", mức 4 (3.1.1), cờ clean session, keepalive 30 s
+      const vh = concat([str("MQTT"), new Uint8Array([4, 0x02]), u16(30)]);
+      ws.send(packet(0x10, concat([vh, str(cid)])));
+    };
+    ws.onmessage = (e) => this.onBytes(new Uint8Array(e.data));
+    ws.onclose = () => { if (this.ws === ws) { clearInterval(this.ping); this.ws = null; this.h.onClose(); } };
+    ws.onerror = () => {};
+  }
+  close() { clearInterval(this.ping); if (this.ws) { const w = this.ws; this.ws = null; try { w.close(); } catch (e) {} } }
+  send(b) { if (this.ws && this.ws.readyState === 1) this.ws.send(b); }
+  subscribe(topic) { const id = this.pid++; this.send(packet(0x82, concat([u16(id), str(topic), new Uint8Array([1])]))); }
+  publish(topic, payload, qos) {
+    const body = [str(topic)];
+    if (qos > 0) body.push(u16(this.pid++));
+    body.push(enc.encode(payload));
+    this.send(packet(0x30 | (qos << 1), concat(body)));
+  }
+  onBytes(chunk) {
+    this.buf = concat([this.buf, chunk]);
+    for (;;) {
+      if (this.buf.length < 2) return;
+      let mul = 1, len = 0, i = 1, b;
+      do { if (i >= this.buf.length) return; b = this.buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+      if (this.buf.length < i + len) return;
+      const first = this.buf[0], body = this.buf.slice(i, i + len);
+      this.buf = this.buf.slice(i + len);
+      this.handle(first, body);
+    }
+  }
+  handle(first, p) {
+    const type = first >> 4;
+    if (type === 2) {                                   // CONNACK
+      if (p[1] === 0) { this.ping = setInterval(() => this.send(new Uint8Array([0xC0, 0])), 15000); this.h.onConnect(); }
+      else { this.h.onError("broker từ chối, mã " + p[1]); }
+    } else if (type === 3) {                            // PUBLISH
+      const qos = (first >> 1) & 3, tl = (p[0] << 8) | p[1];
+      const topic = dec.decode(p.slice(2, 2 + tl));
+      let pos = 2 + tl;
+      if (qos > 0) { this.send(new Uint8Array([0x40, 2, p[pos], p[pos + 1]])); pos += 2; }   // PUBACK
+      this.h.onMessage(topic, dec.decode(p.slice(pos)), (first & 1) === 1);
+    }
+    // SUBACK (9), PUBACK (4), PINGRESP (13): không cần xử lý
+  }
+}
+
+// ============================================================================
+// 2. Định dạng dữ liệu: MỌI hiểu biết về JSON của "data" nằm trong parseData().
+//    Định dạng này là ĐỀ XUẤT chưa chốt: mỗi điểm {v, st, seq, t, tv}.
+// ============================================================================
+const STVI = { OK: "Bình thường", OPEN_WIRE: "Đứt dây", SHORT: "Chập", OVER_RANGE: "Vượt trên dải", UNDER_RANGE: "Dưới dải",
+  COMM_ERROR: "Lỗi giao tiếp", NOT_READY: "Chưa sẵn sàng", OVERLOAD: "Quá tải", OPEN_LOAD: "Hở tải", STALE: "Dữ liệu cũ" };
+function parseData(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { return null; }
+  if (!d || typeof d !== "object") return null;
+  const pts = {};
+  ["AI1", "AI2", "DI1", "DI2", "DO1", "DO2"].forEach((id) => {
+    const p = d[id];
+    // nr = NOT_READY: chưa có phần cứng / chưa đo (ví dụ AI trước mốc M1). Hiển thị trung tính, không phải lỗi.
+    if (p && typeof p === "object") pts[id] = { v: p.v, st: p.st, seq: p.seq, vi: STVI[p.st] || String(p.st), ok: p.st === "OK", nr: p.st === "NOT_READY" };
+  });
+  return pts;
+}
+
+// ============================================================================
+// 3. Trạng thái và vẽ giao diện
+// ============================================================================
+const STALE_S = 5, ACK_TIMEOUT_MS = 5000, WINDOW_MS = 5 * 60 * 1000;   // ngưỡng hiển thị của dashboard [ASSUMPTION]
+const $ = (id) => document.getElementById(id);
+const S = { dev: "dev01", online: null, detail: "", rx: null, seq: null, pts: null, series: { AI1: [], AI2: [] }, acks: [], events: [] };
+const p2 = (n) => (n < 10 ? "0" : "") + n;
+const hms = (t) => { const d = new Date(t); return p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds()); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---- đồng hồ nửa vòng, 0..24 mA
+function gaugeSvg(v, ok, nr) {
+  const cx = 100, cy = 100, r = 78, MAX = 24;
+  const pt = (x, rr) => { const a = Math.PI * (1 - Math.min(Math.max(x, 0), MAX) / MAX); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  const arc = (a, b, color) => { const [x0, y0] = pt(a, r), [x1, y1] = pt(b, r); return '<path d="M' + x0 + " " + y0 + " A" + r + " " + r + " 0 0 1 " + x1 + " " + y1 + '" fill="none" stroke="' + color + '" stroke-width="14"/>'; };
+  let s = '<svg viewBox="0 0 200 112">' + arc(0, MAX, css("--track"));
+  if (nr) { /* chưa sẵn sàng: chỉ vẽ vòng xám, không kim */ v = null; }
+  else if (ok === false) s += arc(0, MAX, css("--bad"));
+  else s += arc(0, 4, css("--warn")) + arc(4, 20, css("--ok")) + arc(20, MAX, css("--warn"));
+  if (typeof v === "number") { const [nx, ny] = pt(v, 62); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx + '" y2="' + ny + '" stroke="' + css("--text") + '" stroke-width="3" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + css("--text") + '"/>'; }
+  s += '<text x="22" y="110" font-size="9" fill="' + css("--muted") + '">0</text><text x="170" y="110" font-size="9" fill="' + css("--muted") + '">24</text></svg>';
+  return s;
+}
+
+function renderPoints() {
+  const pts = S.pts; if (!pts) return;
+  ["AI1", "AI2"].forEach((id, k) => {
+    const p = pts[id], n = k + 1;
+    $("g" + n).innerHTML = gaugeSvg(p && typeof p.v === "number" ? p.v : null, p ? p.ok : null, p ? p.nr : false);
+    $("v" + n).textContent = p && !p.nr && typeof p.v === "number" ? p.v.toFixed(2) + " mA" : "—";
+  });
+  $("aiStatus").innerHTML = ["AI1", "AI2"].map((id) => {
+    const p = pts[id];
+    if (!p) return '<div class="pt"><b>' + id + "</b>: chưa có dữ liệu</div>";
+    return '<div class="pt"><b>' + id + '</b> <span class="chip ' + (p.ok ? "ok" : p.nr ? "" : "bad") + '">' + (p.ok ? "OK" : p.nr ? esc(p.st) + " — " + esc(p.vi) : "⚠ " + esc(p.st) + " — " + esc(p.vi)) + '</span><span class="muted">seq ' + esc(p.seq) + "</span></div>";
+  }).join("");
+  const lamps = (ids) => ids.map((id) => { const p = pts[id]; return '<span class="cell"><span class="lamp ' + (p && p.v ? "on" : "") + '"></span><b>' + id + "</b> " + (p ? (p.v ? "ON" : "OFF") : "—") + (p && !p.ok ? ' <span class="chip bad">' + esc(p.st) + "</span>" : "") + "</span>"; }).join("");
+  $("di").innerHTML = lamps(["DI1", "DI2"]);
+  $("do").innerHTML = lamps(["DO1", "DO2"]);
+  $("sw1").className = pts.DO1 && pts.DO1.v ? "on" : "";
+  $("sw2").className = pts.DO2 && pts.DO2.v ? "on" : "";
+}
+
+function renderDevice() {
+  $("devName").textContent = S.dev;
+  const c = $("devChip");
+  c.className = "chip " + (S.online === true ? "ok" : S.online === false ? "bad" : "");
+  c.textContent = S.online === true ? "ONLINE" : S.online === false ? "OFFLINE" : "CHƯA CÓ STATUS";
+  const age = S.rx === null ? null : Math.max(0, (Date.now() - S.rx) / 1000);
+  const stale = age === null || age > STALE_S;
+  $("age").className = stale ? "late" : "";
+  $("age").textContent = age === null ? "chưa có bản tin" : Math.floor(age) + " s" + (stale ? " (quá hạn)" : "");
+  $("seq").textContent = S.seq === null || S.seq === undefined ? "—" : S.seq;
+  $("detail").textContent = S.detail ? "status: " + S.detail : "";
+}
+
+function renderAcks() {
+  const cls = { ok: "ok", rejected: "warn", pending: "", timeout: "bad", error: "bad" };
+  $("acks").innerHTML = S.acks.map((e) => {
+    const txt = e.result === "pending" ? "đang chờ ack…" : e.result === "timeout" ? "không có ack sau 5 s" : e.result;
+    return '<div class="pt"><span class="muted">' + e.ts + "</span> <b>" + esc(e.desc) + '</b> <span class="chip ' + (cls[e.result] !== undefined ? cls[e.result] : "bad") + '">' + esc(txt) + "</span>" + (e.reason ? '<span class="muted">' + esc(e.reason) + "</span>" : "") + "</div>";
+  }).join("") || '<div class="muted">Chưa gửi lệnh nào.</div>';
+}
+
+function renderEvents() {
+  $("events").innerHTML = S.events.length ? S.events.map((e) => '<div><span class="muted">' + e.ts + "</span>&nbsp; " + esc(e.text) + "</div>").join("") : '<div class="muted">Chưa có sự kiện nào.</div>';
+}
+
+// ---- đồ thị canvas
+function drawChart() {
+  const cv = $("chart"), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const L = 34, R = 8, T = 8, B = 20, now = Date.now(), t0 = now - WINDOW_MS;
+  const X = (t) => L + (t - t0) / WINDOW_MS * (w - L - R), Y = (v) => T + (1 - v / 24) * (h - T - B);
+  g.font = "11px system-ui"; g.fillStyle = css("--muted"); g.strokeStyle = css("--line"); g.lineWidth = 1;
+  for (let v = 0; v <= 24; v += 4) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - R, Y(v)); g.stroke(); g.textAlign = "right"; g.fillText(v, L - 5, Y(v) + 4); }
+  for (let m = 0; m <= 5; m++) { const t = now - (5 - m) * 60000; g.textAlign = m === 5 ? "right" : "center"; g.fillText(hms(t).slice(0, 5), X(t), h - 5); }
+  [["AI1", "--ai1"], ["AI2", "--ai2"]].forEach(([id, col]) => {
+    const a = S.series[id]; g.strokeStyle = css(col); g.lineWidth = 2; g.beginPath(); let started = false;
+    a.forEach((p) => { if (p.t < t0) return; const x = X(p.t), y = Y(p.v); if (!started) { g.moveTo(x, y); started = true; } else g.lineTo(x, y); });
+    g.stroke();
+  });
+}
+
+// ============================================================================
+// 4. Nối MQTT và xử lý bản tin
+// ============================================================================
+let mq = null;
+const cfg = { broker: "ws://localhost:9001", dev: "dev01" };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem("fiocCfg") || "{}")); } catch (e) {}
+const q = new URLSearchParams(location.search);
+if (q.get("broker")) cfg.broker = q.get("broker");
+if (q.get("dev")) cfg.dev = q.get("dev");
+$("inBroker").value = cfg.broker; $("inDev").value = cfg.dev;
+
+function topic(k) { return "fioc/" + S.dev + "/" + k; }
+function setBroker(text, cls) { const c = $("brkChip"); c.textContent = text; c.className = "chip " + (cls || ""); }
+
+function onMessage(t, text) {
+  const key = t.split("/")[2], now = Date.now();
+  if (key === "data") {
+    const pts = parseData(text); if (!pts) return;
+    S.pts = pts; S.rx = now; S.seq = pts.AI1 ? pts.AI1.seq : null;
+    ["AI1", "AI2"].forEach((id) => { const p = pts[id]; if (p && typeof p.v === "number") S.series[id].push({ t: now, v: p.v }); S.series[id] = S.series[id].filter((x) => x.t >= now - WINDOW_MS); });
+    renderPoints(); renderDevice(); drawChart();
+  } else if (key === "status") {
+    // Định dạng status chưa chốt: chữ hoặc JSON. Bắt đầu bằng "offline" thì là offline, ngược lại là online.
+    const low = text.trim().toLowerCase();
+    S.online = !low.startsWith("offline");
+    S.detail = (low === "online" || low === "offline") ? "" : text;
+    renderDevice();
+  } else if (key === "event") {
+    S.events.unshift({ ts: hms(now), text }); S.events.length = Math.min(S.events.length, 30); renderEvents();
+  } else if (key === "ack") {
+    let a; try { a = JSON.parse(text); } catch (e) { a = {}; }
+    const e = S.acks.find((x) => x.id === a.id);
+    if (e) { e.result = String(a.result); e.reason = a.reason || ""; }
+    else S.acks.unshift({ id: a.id, ts: hms(now), sentAt: now, desc: "(ack của lệnh không do dashboard này gửi)", result: String(a.result), reason: a.reason || "" });
+    S.acks.length = Math.min(S.acks.length, 6); renderAcks();
+  }
+}
+
+function connect() {
+  cfg.broker = $("inBroker").value.trim() || cfg.broker; cfg.dev = $("inDev").value.trim() || cfg.dev;
+  try { localStorage.setItem("fiocCfg", JSON.stringify(cfg)); } catch (e) {}
+  S.dev = cfg.dev; S.online = null; S.detail = ""; S.rx = null; S.seq = null; S.pts = null; S.series = { AI1: [], AI2: [] };
+  renderDevice(); drawChart();
+  if (mq) mq.close();
+  setBroker("đang kết nối…", "");
+  mq = new Mqtt(cfg.broker, {
+    onConnect() { setBroker("broker: đã kết nối", "ok"); ["data", "status", "event", "ack"].forEach((k) => mq.subscribe(topic(k))); },
+    onMessage,
+    onError(m) { setBroker(m, "bad"); },
+    onClose() { setBroker("mất kết nối, thử lại sau 3 s", "bad"); S.online = null; renderDevice(); setTimeout(() => { if (mq && !mq.ws) mq.open(); }, 3000); }
+  });
+  mq.open();
+}
+
+function sendDo(ch) {
+  const cur = S.pts && S.pts["DO" + ch] ? !!S.pts["DO" + ch].v : false, on = !cur;
+  const id = "w" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  if (!mq || !mq.ws) { return; }
+  mq.publish(topic("cmd"), JSON.stringify({ id, op: "do_set", ch, on }), 1);
+  S.acks.unshift({ id, ts: hms(Date.now()), sentAt: Date.now(), desc: "DO" + ch + " → " + (on ? "ON" : "OFF"), result: "pending", reason: "" });
+  S.acks.length = Math.min(S.acks.length, 6); renderAcks();
+}
+$("sw1").onclick = () => sendDo(1);
+$("sw2").onclick = () => sendDo(2);
+$("btnConn").onclick = connect;
+
+setInterval(() => {                       // mỗi giây: tuổi dữ liệu, hạn chờ ack, và đồ thị trôi theo thời gian
+  renderDevice();
+  let dirty = false;
+  S.acks.forEach((e) => { if (e.result === "pending" && Date.now() - e.sentAt > ACK_TIMEOUT_MS) { e.result = "timeout"; dirty = true; } });
+  if (dirty) renderAcks();
+  drawChart();
+}, 1000);
+window.addEventListener("resize", drawChart);
+renderDevice(); renderAcks(); drawChart(); connect();
+</script>
+</body>
+</html>

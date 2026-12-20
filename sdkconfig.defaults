@@ -1,0 +1,29 @@
+# Cấu hình mặc định của project. Không commit file sdkconfig sinh ra;
+# muốn đổi lâu dài thì sửa file này rồi xoá sdkconfig để build lại.
+
+CONFIG_IDF_TARGET="esp32s3"
+
+# ESP32-S3 DevKit N16R8: flash 16 MB. Octal PSRAM 8 MB chưa bật (chưa cần).
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# DevKit đang dùng (chung với dự án Audio_player EPCB) có flash XMC:
+# tắt cờ này thì bootloader boot-loop (ghi chú trong sdkconfig.defaults của
+# Audio_player). Mặc định IDF đã bật, ghi rõ để không bị tắt nhầm.
+CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Tick 1 ms để đo chu kỳ / jitter của các vòng đọc Field I/O
+CONFIG_FREERTOS_HZ=1000
+
+# Console: UART0 (cổng CH343 trên DevKit) là REPL chính,
+# cổng native USB (GPIO19/20) nhận log phụ.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
+
+# Task watchdog: task đã đăng ký (task_life, sau này task_fio) treo quá 5 s thì
+# reset chip, khi boot lại DO luôn OFF (docs/ARCHITECTURE.md mục 8).
+CONFIG_ESP_TASK_WDT_PANIC=y
+
+# Ethernet: module W5500 Lite qua SPI (board v2). Driver esp_eth có sẵn trong ESP-IDF 5.5.3.
+CONFIG_ETH_USE_SPI_ETHERNET=y
+CONFIG_ETH_SPI_ETHERNET_W5500=y
